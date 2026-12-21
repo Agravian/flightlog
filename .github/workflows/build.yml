@@ -23,7 +23,11 @@ jobs:
             build-essential git openjdk-17-jdk autoconf libtool libtool-bin \
             m4 automake autopoint gettext perl \
             pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev \
-            cmake libffi-dev libssl-dev
+            cmake libffi-dev libssl-dev libpng-dev libjpeg-dev \
+            libfreetype6-dev libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev \
+            libsdl2-ttf-dev libgstreamer1.0-dev gstreamer1.0-plugins-base \
+            gstreamer1.0-plugins-good gstreamer1.0-plugins-bad \
+            gstreamer1.0-plugins-ugly gstreamer1.0-libav libgstreamer-plugins-base1.0-dev
 
       - name: Install Python dependencies
         run: |
