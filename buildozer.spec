@@ -8,7 +8,7 @@
 # (str) Title of your application
 title = FlightLog
 android.api = 33
-#android.build_tools_version = 34.0.0
+android.build_tools_version = 34.0.0
 #android.skip_update = True
 # (str) Package name
 package.name = flightlog
