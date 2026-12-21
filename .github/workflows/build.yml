@@ -1,4 +1,14 @@
-name: Build APK
+
+- name: Install Android command-line tools
+  run: |
+    SDK_DIR=$HOME/.buildozer/android/platform/android-sdk
+    mkdir -p $SDK_DIR/cmdline-tools
+    wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/cmdline.zip
+    unzip -q /tmp/cmdline.zip -d $SDK_DIR/cmdline-tools
+    mv $SDK_DIR/cmdline-tools/cmdline-tools $SDK_DIR/cmdline-tools/latest
+    export PATH=$SDK_DIR/cmdline-tools/latest/bin:$PATH
+    yes | sdkmanager --licenses
+    yes | sdkmanager --sdk_root=$SDK_DIR "platforms;android-33" "build-tools;34.0.0"name: Build APK
 
 on:
   push:
