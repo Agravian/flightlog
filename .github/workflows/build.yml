@@ -40,7 +40,8 @@ jobs:
           export PATH=$SDK_DIR/cmdline-tools/latest/bin:$PATH
           yes | sdkmanager --licenses
           yes | sdkmanager --sdk_root=$SDK_DIR "platforms;android-33" "build-tools;34.0.0"
-
+mkdir -p $SDK_DIR/tools/bin
+ln -sfn $SDK_DIR/cmdline-tools/latest/bin/sdkmanager $SDK_DIR/tools/bin/sdkmanager
       - name: Prepare preinstalled Android SDK for Buildozer
         run: |
           SDK_DIR=$HOME/.buildozer/android/platform/android-sdk
