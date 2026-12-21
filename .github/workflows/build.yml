@@ -30,9 +30,12 @@ jobs:
           pip install --upgrade pip
           pip install buildozer cython
 
-      - name: Preinstall build-tools 34.0.0
+      - name: Patch p4a build-tools version
         run: |
-          yes | $HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager --sdk_root=$HOME/.buildozer/android/platform/android-sdk "build-tools;34.0.0" || true
+          P4A_DIR=$HOME/.buildozer/android/platform/python-for-android
+          if [ -d "$P4A_DIR" ]; then
+            find $P4A_DIR -name "*.py" -exec sed -i 's/38\.0\.0rc2/34.0.0/g' {} \;
+          fi
 
       - name: Build APK
         run: buildozer -v android debug
