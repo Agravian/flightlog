@@ -25,9 +25,20 @@ jobs:
             pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev \
             cmake libffi-dev libssl-dev libpng-dev libjpeg-dev \
             libfreetype6-dev libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev \
-            libsdl2-ttf-dev libgstreamer1.0-dev gstreamer1.0-plugins-base \
-            gstreamer1.0-plugins-good gstreamer1.0-plugins-bad \
-            gstreamer1.0-plugins-ugly gstreamer1.0-libav libgstreamer-plugins-base1.0-dev
+            libsdl2-ttf-dev
+
+      - name: Ensure libtool m4 macros
+        run: |
+          sudo mkdir -p /usr/share/aclocal
+          if [ -f /usr/share/aclocal/libtool.m4 ]; then
+            echo "libtool.m4 found"
+          else
+            LT=$(find / -name "libtool.m4" 2>/dev/null | head -n 1)
+            if [ -n "$LT" ]; then
+              sudo cp "$LT" /usr/share/aclocal/libtool.m4
+              echo "Copied $LT"
+            fi
+          fi
 
       - name: Install Python dependencies
         run: |
@@ -59,6 +70,13 @@ jobs:
           REAL_PLAT=$(ls $SDK_DIR/platforms | grep '^android-' | sort -V | tail -n 1)
           if [ ! -d "$SDK_DIR/platforms/android-33" ]; then
             ln -sfn $SDK_DIR/platforms/$REAL_PLAT $SDK_DIR/platforms/android-33
+          fi
+
+      - name: Patch libffi symvers
+        run: |
+          P4A=$HOME/.buildozer/android/platform/python-for-android
+          if [ -d "$P4A" ]; then
+            find $P4A -path "*libffi*" -type f -name "*.py" -exec sed -i 's/--enable-symvers/--disable-symvers/g' {} \; || true
           fi
 
       - name: Build APK
