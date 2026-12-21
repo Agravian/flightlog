@@ -1,0 +1,7 @@
+.buildozer/
+bin/
+__pycache__/
+*.pyc
+flight_log.json
+timer.py
+cache_cleaner.py
