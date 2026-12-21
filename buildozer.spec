@@ -11,7 +11,7 @@ android.api = 33
 #android.build_tools_version = 34.0.0
 #android.skip_update = True
 # (str) Package name
-
+package.name = flightlog
 # (str) Package domain (needed for android/ios packaging)
 package.domain = org.flightlog
 
