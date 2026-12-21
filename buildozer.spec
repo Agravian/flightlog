@@ -9,7 +9,8 @@
 title = FlightLog
 android.api = 33
 #android.build_tools_version = 34.0.0
-#android.skip_update = True
+android.skip_update = True
+p4a.source_dir = /home/runner/p4a
 # (str) Package name
 package.name = flightlog
 # (str) Package domain (needed for android/ios packaging)
@@ -496,3 +497,4 @@ warn_on_root = 1
 #        buildozer --profile demo android debug
 #
 #   Environment variable overrides have priority over profile overrides.
+p4a.source_dir = /data/data/com.termux/files/home/p4a

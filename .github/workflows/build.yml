@@ -32,14 +32,15 @@ jobs:
 
       - name: Clone and patch p4a
         run: |
-          git clone https://github.com/kivy/python-for-android.git $HOME/p4a
-          find $HOME/p4a -name "*.py" -exec sed -i 's/38\.0\.0rc2/34.0.0/g' {} \;
-          echo "Patched occurrences:"
-          grep -rn "34.0.0" $HOME/p4a | head -5
+          git clone https://github.com/kivy/python-for-android.git /home/runner/p4a
+          find /home/runner/p4a -name "*.py" -exec sed -i 's/38\.0\.0rc2/34.0.0/g' {} \;
+          echo "Patched lines:"
+          grep -rn "34.0.0" /home/runner/p4a | head -5
 
-      - name: Patch buildozer.spec for p4a path
+      - name: Preinstall build-tools
         run: |
-          echo "p4a.source_dir = $HOME/p4a" >> buildozer.spec
+          mkdir -p $HOME/.buildozer/android/platform/android-sdk/tools/bin
+          yes | $HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager --sdk_root=$HOME/.buildozer/android/platform/android-sdk "build-tools;34.0.0" || true
 
       - name: Build APK
         run: buildozer -v android debug
