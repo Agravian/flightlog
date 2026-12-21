@@ -18,14 +18,12 @@ jobs:
 
       - name: Install system dependencies
         run: |
-- name: Install system dependencies
-  run: |
-    sudo apt-get update
-    sudo apt-get install -y \
-      build-essential git openjdk-17-jdk autoconf libtool libtool-bin \
-      pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev \
-      cmake libffi-dev libssl-dev \
-      automake autopoint gettext
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential git openjdk-17-jdk autoconf libtool libtool-bin \
+            pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev \
+            cmake libffi-dev libssl-dev \
+            automake autopoint gettext
 
       - name: Install Python dependencies
         run: |
@@ -44,6 +42,7 @@ jobs:
           yes | sdkmanager --sdk_root=$SDK_DIR "platforms;android-33" "build-tools;34.0.0"
           mkdir -p $SDK_DIR/tools/bin
           ln -sfn $SDK_DIR/cmdline-tools/latest/bin/sdkmanager $SDK_DIR/tools/bin/sdkmanager
+
       - name: Prepare preinstalled Android SDK for Buildozer
         run: |
           SDK_DIR=$HOME/.buildozer/android/platform/android-sdk
