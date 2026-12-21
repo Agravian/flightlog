@@ -14,5 +14,3 @@ orientation = all
 android.api = 33
 android.minapi = 24
 android.skip_update = True
-
-p4a.branch = master
