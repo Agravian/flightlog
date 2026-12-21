@@ -30,12 +30,16 @@ jobs:
           pip install --upgrade pip
           pip install buildozer cython
 
-      - name: Clone and patch p4a
+      - name: Install Android SDK & build-tools
         run: |
-          git clone https://github.com/kivy/python-for-android.git /home/runner/p4a
-          find /home/runner/p4a -name "*.py" -exec sed -i 's/38\.0\.0rc2/34.0.0/g' {} \;
-          echo "Patched lines:"
-          grep -rn "34.0.0" /home/runner/p4a | head -5
+          SDK_ROOT=$HOME/.buildozer/android/platform/android-sdk
+          mkdir -p $SDK_ROOT/cmdline-tools
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          unzip -q commandlinetools-linux-*.zip -d $SDK_ROOT/cmdline-tools
+          mv $SDK_ROOT/cmdline-tools/cmdline-tools $SDK_ROOT/cmdline-tools/latest
+          export PATH=$SDK_ROOT/cmdline-tools/latest/bin:$PATH
+          yes | sdkmanager --licenses
+          yes | sdkmanager --sdk_root=$SDK_ROOT "platforms;android-33" "build-tools;34.0.0"
 
       - name: Build APK
         run: buildozer -v android debug

@@ -8,9 +8,9 @@
 # (str) Title of your application
 title = FlightLog
 android.api = 33
-android.build_tools_version = 34.0.0
-#android.skip_update = True
-p4a.source_dir = /home/runner/p4a
+#android.build_tools_version = 34.0.0
+android.skip_update = True
+#p4a.source_dir = /home/runner/p4a
 # (str) Package name
 package.name = flightlog
 # (str) Package domain (needed for android/ios packaging)
