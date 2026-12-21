@@ -8,10 +8,9 @@
 # (str) Title of your application
 title = FlightLog
 android.api = 33
-android.build_tools_version = 34.0.0
-android.skip_update = True
+#android.build_tools_version = 34.0.0
+#android.skip_update = True
 # (str) Package name
-package.name = FlightLog
 
 # (str) Package domain (needed for android/ios packaging)
 package.domain = org.flightlog
@@ -497,8 +496,3 @@ warn_on_root = 1
 #        buildozer --profile demo android debug
 #
 #   Environment variable overrides have priority over profile overrides.
-
-android.zlib_include = /data/data/com.termux/files/usr/include
-android.zlib_lib = /data/data/com.termux/files/usr/lib
-android.api = 33
-android.build_tools_version = 34.0.0
