@@ -1,3 +1,16 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -23,11 +36,6 @@
           find /home/runner/p4a -name "*.py" -exec sed -i 's/38\.0\.0rc2/34.0.0/g' {} \;
           echo "Patched lines:"
           grep -rn "34.0.0" /home/runner/p4a | head -5
-
-      - name: Preinstall build-tools
-        run: |
-          mkdir -p $HOME/.buildozer/android/platform/android-sdk/tools/bin
-          yes | $HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager --sdk_root=$HOME/.buildozer/android/platform/android-sdk "build-tools;34.0.0" || true
 
       - name: Build APK
         run: buildozer -v android debug
