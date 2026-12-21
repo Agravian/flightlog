@@ -30,12 +30,16 @@ jobs:
           pip install --upgrade pip
           pip install buildozer cython
 
-      - name: Patch p4a build-tools version
+      - name: Clone and patch p4a
         run: |
-          P4A_DIR=$HOME/.buildozer/android/platform/python-for-android
-          if [ -d "$P4A_DIR" ]; then
-            find $P4A_DIR -name "*.py" -exec sed -i 's/38\.0\.0rc2/34.0.0/g' {} \;
-          fi
+          git clone https://github.com/kivy/python-for-android.git $HOME/p4a
+          find $HOME/p4a -name "*.py" -exec sed -i 's/38\.0\.0rc2/34.0.0/g' {} \;
+          echo "Patched occurrences:"
+          grep -rn "34.0.0" $HOME/p4a | head -5
+
+      - name: Patch buildozer.spec for p4a path
+        run: |
+          echo "p4a.source_dir = $HOME/p4a" >> buildozer.spec
 
       - name: Build APK
         run: buildozer -v android debug
