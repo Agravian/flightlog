@@ -30,16 +30,25 @@ jobs:
           pip install --upgrade pip
           pip install buildozer cython
 
-      - name: Install Android SDK & build-tools
+      - name: Prepare preinstalled Android SDK for Buildozer
         run: |
-          SDK_ROOT=$HOME/.buildozer/android/platform/android-sdk
-          mkdir -p $SDK_ROOT/cmdline-tools
-          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-          unzip -q commandlinetools-linux-*.zip -d $SDK_ROOT/cmdline-tools
-          mv $SDK_ROOT/cmdline-tools/cmdline-tools $SDK_ROOT/cmdline-tools/latest
-          export PATH=$SDK_ROOT/cmdline-tools/latest/bin:$PATH
-          yes | sdkmanager --licenses
-          yes | sdkmanager --sdk_root=$SDK_ROOT "platforms;android-33" "build-tools;34.0.0"
+          SDK_DIR=$HOME/.buildozer/android/platform/android-sdk
+          mkdir -p $SDK_DIR/build-tools $SDK_DIR/platforms $SDK_DIR/platform-tools
+
+          cp -r /usr/local/lib/android/sdk/build-tools/* $SDK_DIR/build-tools/ || true
+          cp -r /usr/local/lib/android/sdk/platforms/* $SDK_DIR/platforms/ || true
+          cp -r /usr/local/lib/android/sdk/platform-tools/* $SDK_DIR/platform-tools/ || true
+
+          REAL_BT=$(ls $SDK_DIR/build-tools | head -n 1)
+          ln -sfn $SDK_DIR/build-tools/$REAL_BT $SDK_DIR/build-tools/38.0.0rc2
+
+          REAL_PLAT=$(ls $SDK_DIR/platforms | grep '^android-' | sort -V | tail -n 1)
+          if [ ! -d "$SDK_DIR/platforms/android-33" ]; then
+            ln -sfn $SDK_DIR/platforms/$REAL_PLAT $SDK_DIR/platforms/android-33
+          fi
+
+          mkdir -p $HOME/.buildozer/android/platform
+          ln -sfn /usr/local/lib/android/sdk/ndk/27.3.13750724 $HOME/.buildozer/android/platform/android-ndk-r28c || true
 
       - name: Build APK
         run: buildozer -v android debug
