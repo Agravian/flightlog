@@ -1,0 +1,35 @@
+[INFO   ] Logger: Record log in /data/data/com.termux/files/home/.kivy/logs/kivy_26-12-21_0.txt
+[DEBUG  ] Config: Upgrading from 0 to 1
+[WARNING] Config: Upgrading configuration in progress.
+[WARNING] Config: Older configuration version detected (0 instead of 27)
+[INFO   ] Kivy: v2.3.2
+[INFO   ] Kivy: Installed at "/data/data/com.termux/files/usr/tmp/pip-install-c0tr71bo/kivy_6b3065925bad41a4abc6a799f67e4129/kivy/__init__.py"
+[INFO   ] Python: v3.14.11 (main, Dec 19 2026, 23:18:53) [Clang 21.0.0 (https://android.googlesource.com/toolchain/llvm-project 9f872551d
+[INFO   ] Python: Interpreter at "/data/data/com.termux/files/usr/bin/python3.14"
+[INFO   ] Logger: Purge log fired. Processing...
+[INFO   ] Logger: Purge finished!
+[WARNING] stderr: Traceback (most recent call last):
+[WARNING] stderr:   File "/data/data/com.termux/files/usr/lib/python3.14/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 406, in <module>
+[WARNING] stderr:     main()
+[WARNING] stderr:     ~~~~^^
+[WARNING] stderr:   File "/data/data/com.termux/files/usr/lib/python3.14/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 381, in main
+[WARNING] stderr:     json_out["return_val"] = hook(**hook_input["kwargs"])
+[WARNING] stderr:                              ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+[WARNING] stderr:   File "/data/data/com.termux/files/usr/lib/python3.14/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 149, in get_requires_for_build_wheel
+[WARNING] stderr:     return hook(config_settings)
+[WARNING] stderr:   File "/data/data/com.termux/files/usr/tmp/pip-build-env-wg11232q/overlay/lib/python3.14/site-packages/setuptools/build_meta.py", line 325, in get_requires_for_build_wheel
+[WARNING] stderr:     return self._get_build_requires(config_settings, requirements=['wheel'])
+[WARNING] stderr:            ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[WARNING] stderr:   File "/data/data/com.termux/files/usr/tmp/pip-build-env-wg11232q/overlay/lib/python3.14/site-packages/setuptools/build_meta.py", line 295, in _get_build_requires
+[WARNING] stderr:     self.run_setup()
+[WARNING] stderr:     ~~~~~~~~~~~~~~^^
+[WARNING] stderr:   File "/data/data/com.termux/files/usr/tmp/pip-build-env-wg11232q/overlay/lib/python3.14/site-packages/setuptools/build_meta.py", line 487, in run_setup
+[WARNING] stderr:     super().run_setup(setup_script=setup_script)
+[WARNING] stderr:     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[WARNING] stderr:   File "/data/data/com.termux/files/usr/tmp/pip-build-env-wg11232q/overlay/lib/python3.14/site-packages/setuptools/build_meta.py", line 311, in run_setup
+[WARNING] stderr:     exec(code, locals())
+[WARNING] stderr:     ~~~~^^^^^^^^^^^^^^^^
+[WARNING] stderr:   File "<string>", line 819, in <module>
+[WARNING] stderr:   File "<string>", line 686, in determine_gl_flags
+[WARNING] stderr:   File "<frozen posixpath>", line 77, in join
+[WARNING] stderr: TypeError: expected str, bytes or os.PathLike object, not NoneType

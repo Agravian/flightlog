@@ -1,0 +1,291 @@
+from kivy.app import App
+from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.tabbedpanel import TabbedPanel, TabbedPanelItem
+from kivy.uix.label import Label
+from kivy.uix.button import Button
+from kivy.uix.scrollview import ScrollView
+from kivy.uix.gridlayout import GridLayout
+from kivy.uix.textinput import TextInput
+from kivy.uix.popup import Popup
+from datetime import datetime
+from 
+
+
+MONTH_NAMES = {
+    "01": "Январь", "02": "Февраль", "03": "Март", "04": "Апрель",
+    "05": "Май", "06": "Июнь", "07": "Июль", "08": "Август",
+    "09": "Сентябрь", "10": "Октябрь", "11": "Ноябрь", "12": "Декабрь"
+}
+
+def load_data():
+    if os.path.exists(DATA_FILE):
+        with open(DATA_FILE, "r") as f:
+            return json.load(f)
+    return {"checks": [], "hours": {}}
+
+def save_data(d):
+    with open(DATA_FILE, "w") as f:
+        json.dump(d, f, ensure_ascii=False, indent=2)
+
+def parse_date(s):
+    for fmt in ("%d.%m.%Y", "%d.%m.%y", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(s.strip(), fmt)
+        except ValueError:
+            continue
+    return None
+
+class FlightLogApp(App):
+    def build(self):
+        self.data = load_data()
+        self.expanded_months = set()
+        self.expanded_years = set()
+        self.root_tabs = TabbedPanel(do_default_tab=False)
+        self.tab1 = TabbedPanelItem(text="Проверки")
+        self.tab2 = TabbedPanelItem(text="Налёт по месяцам")
+        self.tab3 = TabbedPanelItem(text="Налёт по годам")
+        self.root_tabs.add_widget(self.tab1)
+        self.root_tabs.add_widget(self.tab2)
+        self.root_tabs.add_widget(self.tab3)
+        self.refresh_all()
+        return self.root_tabs
+
+    # ---------- Вкладка 1: Проверки ----------
+    def refresh_checks(self):
+        layout = BoxLayout(orientation="vertical", padding=10, spacing=10)
+        btn_add = Button(text="+ Добавить проверку", size_hint_y=None, height=50)
+        btn_add.bind(on_press=self.add_check_popup)
+        layout.add_widget(btn_add)
+
+        scroll = ScrollView()
+        grid = GridLayout(cols=1, spacing=10, size_hint_y=None)
+        grid.bind(minimum_height=grid.setter("height"))
+
+        today = datetime.now().date()
+        for i, chk in enumerate(self.data["checks"]):
+            start = parse_date(chk.get("start", ""))
+            months = int(chk.get("months", 0))
+            if start and months:
+                due = (start + relativedelta(months=months)).date()
+                due_str = due.strftime("%d.%m.%Y")
+                days_left = (due - today).days
+            else:
+                due_str = chk.get("date", "—")
+                days_left = -9999
+
+            if days_left > 30:
+                color = (0.2, 0.8, 0.2, 1)
+            elif days_left >= 0:
+                color = (0.9, 0.8, 0.1, 1)
+            else:
+                color = (0.9, 0.2, 0.2, 1)
+
+            row = BoxLayout(size_hint_y=None, height=55)
+            lbl = Label(text=f"{chk['name']}\nдо {due_str} (осталось {days_left} дн.)", color=color)
+            del_btn = Button(text="✖", size_hint_x=None, width=50)
+            del_btn.bind(on_press=lambda inst, idx=i: self.delete_check(idx))
+            row.add_widget(lbl)
+            row.add_widget(del_btn)
+            grid.add_widget(row)
+
+        scroll.add_widget(grid)
+        layout.add_widget(scroll)
+        self.tab1.clear_widgets()
+        self.tab1.add_widget(layout)
+
+    def add_check_popup(self, *args):
+        box = BoxLayout(orientation="vertical", padding=10, spacing=10)
+        name_input = TextInput(hint_text="Название (Медкомиссия)", multiline=False)
+        start_input = TextInput(hint_text="Дата начала (ДД.ММ.ГГГГ)", multiline=False)
+        months_input = TextInput(hint_text="Срок действия (месяцев)", multiline=False)
+        ok_btn = Button(text="Сохранить", size_hint_y=None, height=50)
+        box.add_widget(name_input)
+        box.add_widget(start_input)
+        box.add_widget(months_input)
+        box.add_widget(ok_btn)
+        popup = Popup(title="Новая проверка", content=box, size_hint=(0.9, 0.6))
+
+        def on_ok(instance):
+            name = name_input.text.strip()
+            start = parse_date(start_input.text)
+            try:
+                months = int(months_input.text.strip())
+            except ValueError:
+                months = 0
+            if name and start and months > 0:
+                self.data["checks"].append({
+                    "name": name,
+                    "start": start.strftime("%d.%m.%Y"),
+                    "months": months
+                })
+                save_data(self.data)
+                popup.dismiss()
+                self.refresh_checks()
+        ok_btn.bind(on_press=on_ok)
+        popup.open()
+
+    def delete_check(self, idx):
+        self.data["checks"].pop(idx)
+        save_data(self.data)
+        self.refresh_checks()
+
+    # ---------- Вкладка 2: Налёт по месяцам ----------
+    def refresh_months(self):
+        year = str(datetime.now().year)
+        current_month = f"{datetime.now().month:02d}"
+        hours_year = self.data["hours"].setdefault(year, {})
+
+        layout = BoxLayout(orientation="vertical", padding=10, spacing=10)
+        scroll = ScrollView()
+        grid = GridLayout(cols=1, spacing=10, size_hint_y=None)
+        grid.bind(minimum_height=grid.setter("height"))
+
+        for m in range(1, 13):
+            mkey = f"{m:02d}"
+            month_hours = sum(float(v) for v in hours_year.get(mkey, {}).values())
+            is_expanded = (mkey == current_month) or (mkey in self.expanded_months)
+            mname = MONTH_NAMES[mkey]
+            toggle = Button(
+                text=f"{mname} — {month_hours:.1f} ч {'▼' if is_expanded else '▶'}",
+                size_hint_y=None, height=45
+            )
+            toggle.bind(on_press=lambda inst, mk=mkey: self.toggle_month(mk))
+            grid.add_widget(toggle)
+
+            if is_expanded:
+                days_grid = GridLayout(cols=7, spacing=5, size_hint_y=None)
+                days_grid.bind(minimum_height=days_grid.setter("height"))
+                for d in range(1, 32):
+                    dkey = f"{d:02d}"
+                    val = hours_year.get(mkey, {}).get(dkey, "")
+                    btn = Button(text=f"{dkey}\n{val}", size_hint_y=None, height=55)
+                    btn.bind(on_press=lambda inst, mk=mkey, dk=dkey: self.edit_day(mk, dk))
+                    days_grid.add_widget(btn)
+                grid.add_widget(days_grid)
+
+        scroll.add_widget(grid)
+        layout.add_widget(scroll)
+        self.tab2.clear_widgets()
+        self.tab2.add_widget(layout)
+
+    def toggle_month(self, mkey):
+        if mkey in self.expanded_months:
+            self.expanded_months.remove(mkey)
+        else:
+            self.expanded_months.add(mkey)
+        self.refresh_months()
+
+    def edit_day(self, mkey, dkey):
+        year = str(datetime.now().year)
+        current = self.data["hours"].setdefault(year, {}).setdefault(mkey, {}).get(dkey, "")
+        box = BoxLayout(orientation="vertical", padding=10, spacing=10)
+        inp = TextInput(text=str(current), hint_text="Часы (например 1.5)", multiline=False)
+        ok = Button(text="Сохранить", size_hint_y=None, height=50)
+        box.add_widget(inp)
+        box.add_widget(ok)
+        popup = Popup(title=f"{dkey} {MONTH_NAMES[mkey]} {year}", content=box, size_hint=(0.8, 0.4))
+
+        def on_ok(*args):
+            try:
+                val = float(inp.text.replace(",", ".")) if inp.text.strip() else 0
+                self.data["hours"][year][mkey][dkey] = val
+                save_data(self.data)
+            except ValueError:
+                pass
+            popup.dismiss()
+            self.refresh_all()
+        ok.bind(on_press=on_ok)
+        popup.open()
+
+    # ---------- Вкладка 3: Налёт по годам ----------
+    def refresh_years(self):
+        layout = BoxLayout(orientation="vertical", padding=10, spacing=10)
+        btn_add = Button(text="+ Добавить налёт вручную (год/месяц)", size_hint_y=None, height=50)
+        btn_add.bind(on_press=self.add_year_popup)
+        layout.add_widget(btn_add)
+
+        scroll = ScrollView()
+        grid = GridLayout(cols=1, spacing=8, size_hint_y=None)
+        grid.bind(minimum_height=grid.setter("height"))
+
+        total_all = 0
+        for year, months in sorted(self.data["hours"].items(), reverse=True):
+            year_total = sum(float(v) for md in months.values() for v in md.values())
+            total_all += year_total
+            is_expanded = year in self.expanded_years
+            yr_btn = Button(
+                text=f"{year} год — {year_total:.1f} ч {'▼' if is_expanded else '▶'}",
+                size_hint_y=None, height=45
+            )
+            yr_btn.bind(on_press=lambda inst, y=year: self.toggle_year(y))
+            grid.add_widget(yr_btn)
+
+            if is_expanded:
+                for mkey, days in sorted(months.items()):
+                    m_total = sum(float(v) for v in days.values())
+                    if m_total > 0:
+                        grid.add_widget(Label(
+                            text=f"   {MONTH_NAMES[mkey]} — {m_total:.1f} ч",
+                            size_hint_y=None, height=35
+                        ))
+
+        grid.add_widget(Label(text=f"ИТОГО за всё время: {total_all:.1f} ч", size_hint_y=None, height=50))
+        scroll.add_widget(grid)
+        layout.add_widget(scroll)
+        self.tab3.clear_widgets()
+        self.tab3.add_widget(layout)
+
+    def toggle_year(self, year):
+        if year in self.expanded_years:
+            self.expanded_years.remove(year)
+        else:
+            self.expanded_years.add(year)
+        self.refresh_years()
+
+    def add_year_popup(self, *args):
+        box = BoxLayout(orientation="vertical", padding=10, spacing=10)
+        year_input = TextInput(hint_text="Год (например 2025)", multiline=False)
+        month_input = TextInput(hint_text="Месяц (1-12 или название)", multiline=False)
+        hours_input = TextInput(hint_text="Часы (например 10.5)", multiline=False)
+        ok_btn = Button(text="Сохранить", size_hint_y=None, height=50)
+        box.add_widget(year_input)
+        box.add_widget(month_input)
+        box.add_widget(hours_input)
+        box.add_widget(ok_btn)
+        popup = Popup(title="Добавить налёт", content=box, size_hint=(0.9, 0.6))
+
+        def on_ok(instance):
+            year = year_input.text.strip()
+            mtext = month_input.text.strip()
+            try:
+                hours = float(hours_input.text.replace(",", "."))
+            except ValueError:
+                hours = 0
+            if year and mtext and hours >= 0:
+                if mtext.isdigit():
+                    mkey = f"{int(mtext):02d}"
+                else:
+                    # поиск по названию
+                    mkey = None
+                    for k, v in MONTH_NAMES.items():
+                        if v.lower() == mtext.lower():
+                            mkey = k
+                            break
+                if mkey:
+                    self.data["hours"].setdefault(year, {}).setdefault(mkey, {})
+                    # сохраняем как общий за месяц (день 00)
+                    self.data["hours"][year][mkey]["00"] = hours
+                    save_data(self.data)
+                    popup.dismiss()
+                    self.refresh_all()
+        ok_btn.bind(on_press=on_ok)
+        popup.open()
+
+    def refresh_all(self):
+        self.refresh_checks()
+        self.refresh_months()
+        self.refresh_years()
+
+if __name__ == "__main__":
+    FlightLogApp().run()
+

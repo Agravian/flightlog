@@ -1,0 +1,115 @@
+[INFO   ] Logger: Record log in /data/data/com.termux/files/home/.kivy/logs/kivy_26-12-21_18.txt
+[INFO   ] Kivy: v2.3.1
+[INFO   ] Kivy: Installed at "/data/data/com.termux/files/usr/lib/python3.14/site-packages/kivy/__init__.py"
+[INFO   ] Python: v3.14.11 (main, Dec 19 2026, 23:18:53) [Clang 21.0.0 (https://android.googlesource.com/toolchain/llvm-project 9f872551d
+[INFO   ] Python: Interpreter at "/data/data/com.termux/files/usr/bin/python"
+[INFO   ] Logger: Purge log fired. Processing...
+[INFO   ] Logger: Purge finished!
+[INFO   ] Factory: 195 symbols loaded
+[INFO   ] Image: Providers: img_tex, img_dds, img_sdl2, img_pil (img_ffpyplayer ignored)
+[INFO   ] Text: Provider: sdl2(['text_pango'] ignored)
+[INFO   ] Window: Provider: sdl2
+[INFO   ] GL: Using the "OpenGL" graphics system
+[INFO   ] GL: Backend used <sdl2>
+[INFO   ] GL: OpenGL version <b'4.6 (Compatibility Profile) Mesa 26.3.2'>
+[INFO   ] GL: OpenGL vendor <b'Mesa'>
+[INFO   ] GL: OpenGL renderer <b'llvmpipe (LLVM 21.1.8, 128 bits)'>
+[INFO   ] GL: OpenGL parsed version: 4, 6
+[INFO   ] GL: Shading version <b'4.60'>
+[INFO   ] GL: Texture max size <16384>
+[INFO   ] GL: Texture max units <32>
+[INFO   ] Window: auto add sdl2 input provider
+[INFO   ] Window: virtual keyboard not allowed, single mode, not docked
+[INFO   ] Base: Start application main loop
+[INFO   ] GL: NPOT texture support is available
+[INFO   ] Clipboard: Provider: sdl2(['clipboard_xclip', 'clipboard_xsel', 'clipboard_dbusklipper', 'clipboard_gtk3'] ignored)
+[CRITICAL] Cutbuffer: Unable to find any valuable Cutbuffer provider. Please enable debug logging (e.g. add -d if running from the command line, or change the log level in the config) and re-run your app to identify potential causes
+xclip - FileNotFoundError: [Errno 2] No such file or directory: 'xclip'
+  File "/data/data/com.termux/files/usr/lib/python3.14/site-packages/kivy/core/__init__.py", line 59, in core_select_lib
+    mod = importlib.__import__(name='{2}.{0}.{1}'.format(
+        basemodule, modulename, base),
+        globals=globals(),
+        locals=locals(),
+        fromlist=[modulename], level=0)
+  File "<frozen importlib._bootstrap>", line 1490, in __import__
+  File "<frozen importlib._bootstrap>", line 1411, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1376, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1347, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 943, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 763, in exec_module
+  File "<frozen importlib._bootstrap>", line 496, in _call_with_frames_removed
+  File "/data/data/com.termux/files/usr/lib/python3.14/site-packages/kivy/core/clipboard/clipboard_xclip.py", line 17, in <module>
+    p = subprocess.Popen(['xclip', '-version'], stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL)
+  File "/data/data/com.termux/files/usr/lib/python3.14/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/data/com.termux/files/usr/lib/python3.14/subprocess.py", line 1988, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+
+xsel - FileNotFoundError: [Errno 2] No such file or directory: 'xsel'
+  File "/data/data/com.termux/files/usr/lib/python3.14/site-packages/kivy/core/__init__.py", line 59, in core_select_lib
+    mod = importlib.__import__(name='{2}.{0}.{1}'.format(
+        basemodule, modulename, base),
+        globals=globals(),
+        locals=locals(),
+        fromlist=[modulename], level=0)
+  File "<frozen importlib._bootstrap>", line 1490, in __import__
+  File "<frozen importlib._bootstrap>", line 1411, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1376, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1347, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 943, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 763, in exec_module
+  File "<frozen importlib._bootstrap>", line 496, in _call_with_frames_removed
+  File "/data/data/com.termux/files/usr/lib/python3.14/site-packages/kivy/core/clipboard/clipboard_xsel.py", line 15, in <module>
+    p = subprocess.Popen(['xsel', '--version'], stdout=subprocess.PIPE)
+  File "/data/data/com.termux/files/usr/lib/python3.14/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/data/com.termux/files/usr/lib/python3.14/subprocess.py", line 1988, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+
+[INFO   ] Base: Leaving application in progress...
+[WARNING] stderr: Traceback (most recent call last):
+[WARNING] stderr:   File "/data/data/com.termux/files/home/flight_log.py", line 730, in <module>
+[WARNING] stderr:     FlightLogApp().run()
+[WARNING] stderr:     ~~~~~~~~~~~~~~~~~~^^
+[WARNING] stderr:   File "/data/data/com.termux/files/usr/lib/python3.14/site-packages/kivy/app.py", line 956, in run
+[WARNING] stderr:     runTouchApp()
+[WARNING] stderr:     ~~~~~~~~~~~^^
+[WARNING] stderr:   File "/data/data/com.termux/files/usr/lib/python3.14/site-packages/kivy/base.py", line 574, in runTouchApp
+[WARNING] stderr:     EventLoop.mainloop()
+[WARNING] stderr:     ~~~~~~~~~~~~~~~~~~^^
+[WARNING] stderr:   File "/data/data/com.termux/files/usr/lib/python3.14/site-packages/kivy/base.py", line 339, in mainloop
+[WARNING] stderr:     self.idle()
+[WARNING] stderr:     ~~~~~~~~~^^
+[WARNING] stderr:   File "/data/data/com.termux/files/usr/lib/python3.14/site-packages/kivy/base.py", line 379, in idle
+[WARNING] stderr:     Clock.tick()
+[WARNING] stderr:     ~~~~~~~~~~^^
+[WARNING] stderr:   File "/data/data/com.termux/files/usr/lib/python3.14/site-packages/kivy/clock.py", line 733, in tick
+[WARNING] stderr:     self.post_idle(ts, self.idle())
+[WARNING] stderr:                        ~~~~~~~~~^^
+[WARNING] stderr:   File "/data/data/com.termux/files/usr/lib/python3.14/site-packages/kivy/clock.py", line 689, in idle
+[WARNING] stderr:     usleep(1000000 * sleeptime)
+[WARNING] stderr:     ~~~~~~^^^^^^^^^^^^^^^^^^^^^
+[WARNING] stderr:   File "/data/data/com.termux/files/usr/lib/python3.14/site-packages/kivy/clock.py", line 965, in usleep
+[WARNING] stderr:     _usleep(microseconds, self._sleep_obj)
+[WARNING] stderr:     ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[WARNING] stderr:   File "/data/data/com.termux/files/usr/lib/python3.14/site-packages/kivy/clock.py", line 556, in _usleep
+[WARNING] stderr:     _libc_usleep(int(microseconds))
+[WARNING] stderr:     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+[WARNING] stderr: KeyboardInterrupt

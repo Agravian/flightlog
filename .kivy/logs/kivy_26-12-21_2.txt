@@ -1,0 +1,29 @@
+[INFO   ] Logger: Record log in /data/data/com.termux/files/home/.kivy/logs/kivy_26-12-21_2.txt
+[INFO   ] Kivy: v2.3.1
+[INFO   ] Kivy: Installed at "/data/data/com.termux/files/usr/lib/python3.14/site-packages/kivy/__init__.py"
+[INFO   ] Python: v3.14.11 (main, Dec 19 2026, 23:18:53) [Clang 21.0.0 (https://android.googlesource.com/toolchain/llvm-project 9f872551d
+[INFO   ] Python: Interpreter at "/data/data/com.termux/files/usr/bin/python"
+[INFO   ] Logger: Purge log fired. Processing...
+[INFO   ] Logger: Purge finished!
+[INFO   ] Factory: 195 symbols loaded
+[WARNING] stderr: Traceback (most recent call last):
+[WARNING] stderr:   File "/data/data/com.termux/files/home/flight_log.py", line 1, in <module>
+[WARNING] stderr:     from kivy.app import App
+[WARNING] stderr:   File "/data/data/com.termux/files/usr/lib/python3.14/site-packages/kivy/app.py", line 425, in <module>
+[WARNING] stderr:     from kivy.uix.widget import Widget
+[WARNING] stderr:   File "/data/data/com.termux/files/usr/lib/python3.14/site-packages/kivy/uix/widget.py", line 249, in <module>
+[WARNING] stderr:     from kivy.graphics import (
+[WARNING] stderr:         Canvas, Translate, Fbo, ClearColor, ClearBuffers, Scale)
+[WARNING] stderr:   File "/data/data/com.termux/files/usr/lib/python3.14/site-packages/kivy/graphics/__init__.py", line 89, in <module>
+[WARNING] stderr:     from kivy.graphics.instructions import Callback, Canvas, CanvasBase, \
+[WARNING] stderr:         ContextInstruction, Instruction, InstructionGroup, RenderContext, \
+[WARNING] stderr:         VertexInstruction
+[WARNING] stderr:   File "kivy/graphics/instructions.pyx", line 1, in init kivy.graphics.instructions
+[WARNING] stderr:   File "kivy/graphics/vbo.pyx", line 1, in init kivy.graphics.vbo
+[WARNING] stderr:   File "kivy/graphics/compiler.pyx", line 1, in init kivy.graphics.compiler
+[WARNING] stderr:   File "kivy/graphics/shader.pyx", line 1, in init kivy.graphics.shader
+[WARNING] stderr:   File "kivy/graphics/texture.pyx", line 1, in init kivy.graphics.texture
+[WARNING] stderr:   File "kivy/graphics/context_instructions.pyx", line 30, in init kivy.graphics.context_instructions
+[WARNING] stderr:   File "/data/data/com.termux/files/usr/lib/python3.14/site-packages/kivy/core/image/__init__.py", line 65, in <module>
+[WARNING] stderr:     from filetype import guess_extension
+[WARNING] stderr: ModuleNotFoundError: No module named 'filetype'

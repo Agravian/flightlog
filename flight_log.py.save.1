@@ -1,0 +1,285 @@
+# ================= Вкладка 2: Налёт по месяцам (новая логика) =================
+def refresh_months(self):
+    year = str(datetime.now().year)
+    hours_year = self.data["hours"].setdefault(year, {})
+
+    layout = BoxLayout(orientation="vertical", padding=10, spacing=8)
+    btn_add_month = Button(text="+ Добавить месяц (вручную)", size_hint_y=None, height=45)
+    btn_add_month.bind(on_press=self._add_month_popup)
+    layout.add_widget(btn_add_month)
+
+    scroll = ScrollView()
+    grid = GridLayout(cols=1, spacing=8, size_hint_y=None)
+    grid.bind(minimum_height=grid.setter("height"))
+
+    # Все месяцы года с подписями "2026 Январь"
+    for m in range(1, 13):
+        mkey = f"{m:02d}"
+        month_days = hours_year.get(mkey, {})
+        m_total = 0
+        for dkey, recs in month_days.items():
+            for r in recs:
+                m_total += parse_time_minutes(r.get("time", "0:00"))
+        label = f"{year} {MONTH_NAMES[mkey]} — {minutes_to_str(m_total)}"
+        btn = Button(text=label, size_hint_y=None, height=44)
+        btn.bind(on_press=lambda inst, mk=mkey: self._open_month(mk))
+        grid.add_widget(btn)
+
+    scroll.add_widget(grid)
+    layout.add_widget(scroll)
+    self.tab2.clear_widgets()
+    self.tab2.add_widget(layout)
+
+def _add_month_popup(self, *args):
+    # Просто переходим к выбору месяца (можно оставить как переход)
+    pass
+
+def _open_month(self, mkey):
+    year = str(datetime.now().year)
+    month_days = self.data["hours"].setdefault(year, {}).setdefault(mkey, {})
+
+    box = BoxLayout(orientation="vertical", padding=10, spacing=8)
+    header = BoxLayout(size_hint_y=None, height=42, spacing=6)
+    title = Label(text=f"{year} {MONTH_NAMES[mkey]}", size_hint_x=0.7)
+    back_btn = Button(text="Назад", size_hint_x=0.3)
+    header.add_widget(title)
+    header.add_widget(back_btn)
+    box.add_widget(header)
+
+    add_date_btn = Button(text="+ Добавить дату (например 1.01)", size_hint_y=None, height=42)
+    box.add_widget(add_date_btn)
+
+    scroll = ScrollView()
+    grid = GridLayout(cols=1, spacing=6, size_hint_y=None)
+    grid.bind(minimum_height=grid.setter("height"))
+
+    for dkey in sorted(month_days.keys()):
+        recs = month_days[dkey]
+        total = sum(parse_time_minutes(r.get("time", "0:00")) for r in recs)
+        btn = Button(text=f"{dkey}.{mkey} — {minutes_to_str(total)}", size_hint_y=None, height=40)
+        btn.bind(on_press=lambda inst, dk=dkey, mk=mkey: self._open_day_records(mk, dk))
+        grid.add_widget(btn)
+
+    scroll.add_widget(grid)
+    box.add_widget(scroll)
+
+    popup = Popup(title=f"Месяц {MONTH_NAMES[mkey]} {year}", content=box, size_hint=(0.95, 0.95))
+    back_btn.bind(on_press=lambda inst: popup.dismiss())
+
+    def on_add_date(*args):
+        self._add_date_popup(mkey, popup)
+
+    add_date_btn.bind(on_press=on_add_date)
+    popup.open()
+
+def _add_date_popup(self, mkey, parent_popup):
+    box = BoxLayout(orientation="vertical", padding=10, spacing=10)
+    inp = TextInput(hint_text="Дата в месяце (например 1.01 или 01)", multiline=False)
+    ok = Button(text="Сохранить", size_hint_y=None, height=45)
+    box.add_widget(inp)
+    box.add_widget(ok)
+    popup = Popup(title="Новая дата", content=box, size_hint=(0.8, 0.4))
+
+    def on_ok(*args):
+        raw = inp.text.strip()
+        if not raw:
+            return
+        # Извлекаем номер дня из "1.01" или "01"
+        parts = raw.replace(".", " ").split()
+        day_num = parts[0].zfill(2)
+        year = str(datetime.now().year)
+        self.data["hours"].setdefault(year, {}).setdefault(mkey, {}).setdefault(day_num, [])
+        save_data(self.data)
+        popup.dismiss()
+        parent_popup.dismiss()
+        self.refresh_all()
+        self._open_month(mkey)
+
+    ok.bind(on_press=on_ok)
+    popup.open()
+
+def _open_day_records(self, mkey, dkey):
+    year = str(datetime.now().year)
+    day_recs = self.data["hours"].setdefault(year, {}).setdefault(mkey, {}).setdefault(dkey, [])
+
+    box = BoxLayout(orientation="vertical", padding=10, spacing=8)
+    header = BoxLayout(size_hint_y=None, height=42, spacing=6)
+    title = Label(text=f"{dkey}.{mkey}.{year}", size_hint_x=0.7)
+    back_btn = Button(text="Назад", size_hint_x=0.3)
+    header.add_widget(title)
+    header.add_widget(back_btn)
+    box.add_widget(header)
+
+    scroll = ScrollView(size_hint=(1, 0.45))
+    list_grid = GridLayout(cols=1, spacing=6, size_hint_y=None)
+    list_grid.bind(minimum_height=list_grid.setter("height"))
+
+    if not day_recs:
+        list_grid.add_widget(Label(text="Записей нет", size_hint_y=None, height=30))
+    else:
+        for idx, rec in enumerate(day_recs):
+            row = BoxLayout(size_hint_y=None, height=46, spacing=4)
+            lbl = Label(text=self._record_summary(rec), size_hint_x=0.62)
+            edit_b = Button(text="Редакт.", size_hint_x=0.20)
+            del_b = Button(text="Удалить", size_hint_x=0.18)
+            edit_b.bind(on_press=lambda inst, i=idx: self._edit_record(mkey, dkey, i))
+            del_b.bind(on_press=lambda inst, i=idx: self.delete_day_record(mkey, dkey, i))
+            row.add_widget(lbl)
+            row.add_widget(edit_b)
+            row.add_widget(del_b)
+            list_grid.add_widget(row)
+
+    scroll.add_widget(list_grid)
+    box.add_widget(scroll)
+
+    add_btn = Button(text="+ Добавить запись", size_hint_y=None, height=44)
+    box.add_widget(add_btn)
+
+    popup = Popup(title=f"Записи за {dkey}.{mkey}.{year}", content=box, size_hint=(0.95, 0.95))
+    back_btn.bind(on_press=lambda inst: (popup.dismiss(), self._open_month(mkey)))
+    add_btn.bind(on_press=lambda inst: (popup.dismiss(), self._add_record_form(mkey, dkey)))
+    popup.open()
+
+def _add_record_form(self, mkey, dkey):
+    year = str(datetime.now().year)
+    day_recs = self.data["hours"].setdefault(year, {}).setdefault(mkey, {}).setdefault(dkey, [])
+
+    box = BoxLayout(orientation="vertical", padding=10, spacing=6)
+    box.add_widget(Label(text=f"Новая запись {dkey}.{mkey}.{year}", size_hint_y=None, height=30))
+
+    # Выбор День/Ночь и тип
+    dn_spinner = Spinner(text="Д", values=("Д", "Н"), size_hint_y=None, height=38)
+    type_spinner = Spinner(text="ПМУ", values=("ПМУ", "СМУ", "МП"), size_hint_y=None, height=38)
+
+    # Поля (динамически показываются/скрываются)
+    time_row, h_sp, m_sp = make_time_widgets()
+    flights_input = TextInput(hint_text="Количество полётов", multiline=False, size_hint_y=None, height=38)
+
+    clouds_row, c_h, c_m = make_time_widgets()
+    clouds_appr_input = TextInput(hint_text="Облака заходы", multiline=False, size_hint_y=None, height=38)
+
+    mp_appr_input = TextInput(hint_text="МП заходы", multiline=False, size_hint_y=None, height=38)
+
+    # Скрытые по умолчанию поля СМУ/МП
+    clouds_label = Label(text="Облака (Ч:ММ):", size_hint_y=None, height=28)
+    clouds_appr_label = Label(text="Заходы облака:", size_hint_y=None, height=28)
+    mp_label = Label(text="Заходы МП:", size_hint_y=None, height=28)
+
+    save_btn = Button(text="Сохранить запись", size_hint_y=None, height=46)
+    cancel_btn = Button(text="Отмена", size_hint_y=None, height=40)
+
+    # Собираем контейнер формы
+    form_widgets = [dn_spinner, type_spinner, time_row, flights_input,
+                    clouds_label, clouds_row, clouds_appr_label, clouds_appr_input,
+                    mp_label, mp_appr_input, save_btn, cancel_btn]
+    for w in form_widgets:
+        box.add_widget(w)
+
+    def update_visibility(*args):
+        typ = type_spinner.text
+        # По умолчанию скрываем всё специфичное
+        clouds_label.opacity = 0
+        clouds_row.opacity = 0
+        clouds_appr_label.opacity = 0
+        clouds_appr_input.opacity = 0
+        mp_label.opacity = 0
+        mp_appr_input.opacity = 0
+
+        if typ == "ПМУ":
+            flights_input.opacity = 1
+        elif typ == "СМУ":
+            flights_input.opacity = 1
+            clouds_label.opacity = 1
+            clouds_row.opacity = 1
+            clouds_appr_label.opacity = 1
+            clouds_appr_input.opacity = 1
+        elif typ == "МП":
+            flights_input.opacity = 0
+            mp_label.opacity = 1
+            mp_appr_input.opacity = 1
+
+    type_spinner.bind(text=update_visibility)
+    update_visibility()
+
+    popup = Popup(title="Добавить налёт", content=box, size_hint=(0.95, 0.95))
+
+    def on_save(*args):
+        typ = type_spinner.text
+        rec = {
+            "dn": dn_spinner.text,
+            "type": typ,
+            "time": f"{h_sp.text}:{m_sp.text}",
+            "flights": flights_input.text.strip() if typ in ("ПМУ", "СМУ") else "",
+            "clouds_time": f"{c_h.text}:{c_m.text}" if typ == "СМУ" else "",
+            "clouds_appr": clouds_appr_input.text.strip() if typ == "СМУ" else "",
+            "mp_time": f"{h_sp.text}:{m_sp.text}" if typ == "МП" else "",
+            "mp_appr": mp_appr_input.text.strip() if typ == "МП" else "",
+            "bp_count": "",
+            "meteo": ""
+        }
+        day_recs.append(rec)
+        save_data(self.data)
+        popup.dismiss()
+        self.refresh_all()
+        self._open_day_records(mkey, dkey)
+
+    save_btn.bind(on_press=on_save)
+    cancel_btn.bind(on_press=lambda inst: (popup.dismiss(), self._open_day_records(mkey, dkey)))
+    popup.open()
+
+def _edit_record(self, mkey, dkey, idx):
+    year = str(datetime.now().year)
+    day_recs = self.data["hours"].get(year, {}).get(mkey, {}).get(dkey, [])
+    if idx >= len(day_recs):
+        return
+    rec = day_recs[idx]
+
+    box = BoxLayout(orientation="vertical", padding=10, spacing=6)
+    box.add_widget(Label(text=f"Редактирование {dkey}.{mkey}.{year}", size_hint_y=None, height=30))
+
+    dn_spinner = Spinner(text=rec.get("dn", "Д"), values=("Д", "Н"), size_hint_y=None, height=38)
+    type_spinner = Spinner(text=rec.get("type", "ПМУ"), values=("ПМУ", "СМУ", "МП"), size_hint_y=None, height=38)
+
+    t_parts = (rec.get("time", "0:00") or "0:00").split(":")
+    t_h, t_m = (t_parts[0], t_parts[1]) if len(t_parts) > 1 else ("0", "00")
+    time_row, h_sp, m_sp = make_time_widgets(t_h, t_m)
+    flights_input = TextInput(text=str(rec.get("flights", "")), hint_text="Количество полётов",
+                              multiline=False, size_hint_y=None, height=38)
+
+    c_parts = (rec.get("clouds_time", "0:00") or "0:00").split(":")
+    c_h, c_m = (c_parts[0], c_parts[1]) if len(c_parts) > 1 else ("0", "00")
+    clouds_row, c_h_sp, c_m_sp = make_time_widgets(c_h, c_m)
+    clouds_appr_input = TextInput(text=str(rec.get("clouds_appr", "")), hint_text="Облака заходы",
+                                  multiline=False, size_hint_y=None, height=38)
+
+    mp_appr_input = TextInput(text=str(rec.get("mp_appr", "")), hint_text="МП заходы",
+                              multiline=False, size_hint_y=None, height=38)
+
+    save_btn = Button(text="Сохранить изменения", size_hint_y=None, height=46)
+    cancel_btn = Button(text="Отмена", size_hint_y=None, height=40)
+
+    for w in (dn_spinner, type_spinner, time_row, flights_input,
+              clouds_row, clouds_appr_input, mp_appr_input, save_btn, cancel_btn):
+        box.add_widget(w)
+
+    popup = Popup(title="Редактировать запись", content=box, size_hint=(0.95, 0.95))
+
+    def on_save(*args):
+        typ = type_spinner.text
+        rec.update({
+            "dn": dn_spinner.text,
+            "type": typ,
+            "time": f"{h_sp.text}:{m_sp.text}",
+            "flights": flights_input.text.strip() if typ in ("ПМУ", "СМУ") else "",
+            "clouds_time": f"{c_h_sp.text}:{c_m_sp.text}" if typ == "СМУ" else "",
+            "clouds_appr": clouds_appr_input.text.strip() if typ == "СМУ" else "",
+            "mp_time": f"{h_sp.text}:{m_sp.text}" if typ == "МП" else "",
+            "mp_appr": mp_appr_input.text.strip() if typ == "МП" else ""
+        })
+        save_data(self.data)
+        popup.dismiss()
+        self.refresh_all()
+        self._open_day_records(mkey, dkey)
+
+    save_btn.bind(on_press=on_save)
+    cancel_btn.bind(on_press=lambda inst: (popup.dismiss(
