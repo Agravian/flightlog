@@ -1,0 +1,20 @@
+{
+  "should have same version as hostpython3": {
+    "file": "buildozer.spec",
+    "find": "requirements = python3==3.11.9,kivy==2.3.1,python-dateutil",
+    "replace": "requirements = hostpython3==3.11.9,python3==3.11.9,kivy==2.3.1,python-dateutil",
+    "description": "fix hostpython3/python3 version mismatch"
+  },
+  "LT_SYS_SYMBOL_USCORE": {
+    "file": ".github/workflows/build.yml",
+    "find": "libtool-bin \\",
+    "replace": "libtool-bin libltdl-dev \\",
+    "description": "add libltdl-dev for libffi"
+  },
+  "sdkmanager path": {
+    "file": ".github/workflows/build.yml",
+    "find": "mkdir -p $SDK_DIR/cmdline-tools",
+    "replace": "mkdir -p $SDK_DIR/cmdline-tools $SDK_DIR/tools/bin && ln -sfn $SDK_DIR/cmdline-tools/latest/bin/sdkmanager $SDK_DIR/tools/bin/sdkmanager",
+    "description": "symlink sdkmanager"
+  }
+}
