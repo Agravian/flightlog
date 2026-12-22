@@ -10,7 +10,7 @@ source.exclude_patterns = *
 source.include_patterns = main.py
 version = 0.1
 
-requirements = hostpython3==3.11.9,python3==3.11.9,kivy==2.3.1,python-dateutil==2.9.0.post0
+requirements = hostpython3==3.11.9,python3==3.11.9,kivy==2.3.1,python_dateutil==2.9.0.post0
 orientation = all
 
 android.api = 34
