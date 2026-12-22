@@ -54,8 +54,25 @@ jobs:
 
       - name: Patch buildozer.spec
         run: |
-          sed -i "s/^android.ndk = .*/android.ndk = ${{ inputs.ndk_version }}/" buildozer.spec
-          sed -i "s/^android.archs = .*/android.archs = ${{ inputs.archs }}/" buildozer.spec
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          spec_path = Path("buildozer.spec")
+          if spec_path.exists():
+              text = spec_path.read_text(encoding="utf-8", errors="ignore")
+              ndk = "${{ inputs.ndk_version }}"
+              archs = "${{ inputs.archs }}"
+              if re.search(r"^#?\s*android\.ndk\s*=.*$", text, flags=re.M):
+                  text = re.sub(r"^#?\s*android\.ndk\s*=.*$", f"android.ndk = {ndk}", text, flags=re.M)
+              else:
+                  text += f"\nandroid.ndk = {ndk}\n"
+              if re.search(r"^#?\s*android\.archs\s*=.*$", text, flags=re.M):
+                  text = re.sub(r"^#?\s*android\.archs\s*=.*$", f"android.archs = {archs}", text, flags=re.M)
+              else:
+                  text += f"\nandroid.archs = {archs}\n"
+              spec_path.write_text(text, encoding="utf-8")
+          PY
 
       - name: Build APK
         run: buildozer android debug 2>&1 | tee build.log
