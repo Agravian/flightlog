@@ -15,4 +15,4 @@ android.api = 34
 android.minapi = 24
 android.ndk = 25b
 android.archs = arm64-v8a
-android.skip_update = True
+android.skip_update = False
