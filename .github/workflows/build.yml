@@ -79,6 +79,11 @@ jobs:
             find $P4A -path "*libffi*" -type f -name "*.py" -exec sed -i 's/--enable-symvers/--disable-symvers/g' {} \; || true
           fi
 
+      - name: Disable grp module
+        run: |
+          P4A=$HOME/.buildozer/android/platform/python-for-android
+          find $P4A -path "*python3*" -name "*.py" -exec sed -i "s/grpmodule/disabled_grpmodule/g" {} \; || true
+
       - name: Build APK
         env:
           ACLOCAL_PATH: /usr/share/aclocal
