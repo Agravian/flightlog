@@ -4,24 +4,33 @@ cd ~
 
 REPO="Agravian/flightlog"
 WORKFLOW="build.yml"
-MAX_ATTEMPTS=3
+MAX_ATTEMPTS=5
 
 echo "=== Bot: commit & push ==="
-git add -A
+git add buildozer.spec .github/workflows/build.yml .gitignore 2>/dev/null || true
 git commit -m "Auto build $(date '+%Y-%m-%d %H:%M')" || echo "No changes"
 git push || true
 
 for attempt in $(seq 1 $MAX_ATTEMPTS); do
-  echo "=== Attempt $attempt: trigger workflow ==="
+  echo "=== Attempt $attempt ==="
+
+  # Ждём, пока нет активных
+  while true; do
+    ACTIVE=$(gh run list --repo $REPO --workflow $WORKFLOW --status in_progress --json databaseId --jq 'length')
+    if [ "$ACTIVE" -eq 0 ]; then break; fi
+    echo "Waiting for active run..."
+    RUN_ID=$(gh run list --repo $REPO --workflow $WORKFLOW --status in_progress --json databaseId --jq '.[0].databaseId')
+    gh run watch $RUN_ID --repo $REPO --exit-status || true
+  done
+
+  echo "Trigger new workflow..."
   gh workflow run $WORKFLOW --repo $REPO || true
-  sleep 10
+  sleep 15
 
   RUN_ID=$(gh run list --repo $REPO --workflow $WORKFLOW --limit 1 --json databaseId --jq '.[0].databaseId')
   echo "Run ID: $RUN_ID"
 
-  echo "=== Waiting for completion ==="
   gh run watch $RUN_ID --repo $REPO --exit-status || true
-
   STATUS=$(gh run view $RUN_ID --repo $REPO --json conclusion --jq '.conclusion')
   echo "Conclusion: $STATUS"
 
@@ -50,11 +59,11 @@ for attempt in $(seq 1 $MAX_ATTEMPTS); do
   done
 
   if [ "$PATCHED" = "1" ]; then
-    git add -A
+    git add buildozer.spec .github/workflows/build.yml .gitignore || true
     git commit -m "Auto-patch for known errors" || true
     git push || true
   else
-    echo "No known patch for this error. Stopping."
+    echo "No known patch. Stopping."
     exit 1
   fi
 done
