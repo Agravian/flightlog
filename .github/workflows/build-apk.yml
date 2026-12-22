@@ -1,0 +1,98 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      ndk_version:
+        description: 'Android NDK version'
+        required: false
+        default: '25b'
+      archs:
+        description: 'Target archs'
+        required: false
+        default: 'arm64-v8a'
+      clear_cache:
+        description: 'Clear buildozer cache (true/false)'
+        required: false
+        default: 'true'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Cache Buildozer and Android SDK/NDK
+        if: inputs.clear_cache != 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.buildozer
+            .buildozer
+          key: buildozer-${{ runner.os }}-${{ inputs.ndk_version }}-${{ inputs.archs }}-${{ hashFiles('buildozer.spec') }}
+          restore-keys: |
+            buildozer-${{ runner.os }}-${{ inputs.ndk_version }}-
+
+      - name: Clear cache if requested
+        if: inputs.clear_cache == 'true'
+        run: |
+          rm -rf .buildozer ~/.buildozer
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
+          pip install --upgrade pip wheel setuptools cython buildozer
+
+      - name: Patch buildozer.spec
+        run: |
+          sed -i "s/^android.ndk = .*/android.ndk = ${{ inputs.ndk_version }}/" buildozer.spec
+          sed -i "s/^android.archs = .*/android.archs = ${{ inputs.archs }}/" buildozer.spec
+
+      - name: Build APK
+        run: buildozer android debug 2>&1 | tee build.log
+
+      - name: Ask Gemini to diagnose failure
+        if: failure()
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request
+
+          key = os.environ.get("GEMINI_API_KEY", "")
+          if not key:
+              print("GEMINI_API_KEY is not set.")
+              raise SystemExit(0)
+
+          log_tail = ""
+          if os.path.exists("build.log"):
+              with open("build.log", "r", encoding="utf-8", errors="ignore") as f:
+                  log_tail = "".join(f.readlines()[-200:])
+
+          prompt = (
+              "Сборка APK через Buildozer/GitHub Actions упала. "
+              "Найди точную причину и напиши, что поменять в buildozer.spec или workflow.\n\n"
+              f"ЛОГ:\n{log_tail}"
+          )
+
+          url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={key}"
+          data = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
+          req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
+          with urllib.request.urlopen(req) as resp:
+              result = json.loads(resp.read().decode("utf-8"))
+          print("=== GEMINI ANALYSIS ===")
+          print(result["candidates"][0]["content"]["parts"][0]["text"])
+          PY
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-${{ inputs.archs }}
+          path: bin/*.apk
