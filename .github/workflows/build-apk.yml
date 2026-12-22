@@ -1,4 +1,4 @@
-name: Build APK
+name: FlightLog Manual Build
 
 on:
   workflow_dispatch:
@@ -75,40 +75,18 @@ jobs:
           PY
 
       - name: Build APK
-        run: buildozer android debug 2>&1 | tee build.log
-
-      - name: Ask Gemini to diagnose failure
-        if: failure()
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        shell: bash
         run: |
-          python3 - <<'PY'
-          import os, json, urllib.request
+          set -o pipefail
+          buildozer -v android debug 2>&1 | tee build.log
 
-          key = os.environ.get("GEMINI_API_KEY", "")
-          if not key:
-              print("GEMINI_API_KEY is not set.")
-              raise SystemExit(0)
-
-          log_tail = ""
-          if os.path.exists("build.log"):
-              with open("build.log", "r", encoding="utf-8", errors="ignore") as f:
-                  log_tail = "".join(f.readlines()[-200:])
-
-          prompt = (
-              "Сборка APK через Buildozer/GitHub Actions упала. "
-              "Найди точную причину и напиши, что поменять в buildozer.spec или workflow.\n\n"
-              f"ЛОГ:\n{log_tail}"
-          )
-
-          url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={key}"
-          data = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
-          req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
-          with urllib.request.urlopen(req) as resp:
-              result = json.loads(resp.read().decode("utf-8"))
-          print("=== GEMINI ANALYSIS ===")
-          print(result["candidates"][0]["content"]["parts"][0]["text"])
-          PY
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: warn
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
